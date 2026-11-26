@@ -92,22 +92,32 @@ function calcularAnaliticas(aluno) {
   };
 }
 
+// Formato da especificação "Activity Providers na Inven!RA": cada analítica leva name, type e value.
+// O type vem da listaAnaliticas, para não haver duas definições do mesmo tipo.
+function analitica(lista, name, value) {
+  const { type } = lista.find(a => a.name === name);
+  return { name, type, value };
+}
+
 function analiticasDaAtividade(activityID, urlBase) {
+  const quant = (name, value) => analitica(listaAnaliticas.quantAnalytics, name, value);
+  const qual = (name, value) => analitica(listaAnaliticas.qualAnalytics, name, value);
+
   return alunosExemplo.map(aluno => {
     const a = calcularAnaliticas(aluno);
     return {
       inveniraStdID: aluno.stdID,
       quantAnalytics: [
-        { name: 'Concluiu a atividade', value: a.concluiu },
-        { name: 'Bugs encontrados', value: a.bugsEncontrados },
-        { name: 'Percentagem de bugs encontrados', value: a.percentagem },
-        { name: 'Falsos positivos', value: a.falsosPositivos },
-        { name: 'Relatórios completos', value: a.relatoriosCompletos },
-        { name: 'Tempo até ao primeiro bug (min)', value: a.primeiroBug }
+        quant('Concluiu a atividade', a.concluiu),
+        quant('Bugs encontrados', a.bugsEncontrados),
+        quant('Percentagem de bugs encontrados', a.percentagem),
+        quant('Falsos positivos', a.falsosPositivos),
+        quant('Relatórios completos', a.relatoriosCompletos),
+        quant('Tempo até ao primeiro bug (min)', a.primeiroBug)
       ],
       qualAnalytics: [
-        { 'Relatórios submetidos': `${urlBase}/relatorios?activityID=${encodeURIComponent(activityID)}&stdID=${aluno.stdID}` },
-        { 'Bugs não encontrados': a.naoEncontrados }
+        qual('Relatórios submetidos', `${urlBase}/relatorios?activityID=${encodeURIComponent(activityID)}&stdID=${aluno.stdID}`),
+        qual('Bugs não encontrados', a.naoEncontrados)
       ]
     };
   });
