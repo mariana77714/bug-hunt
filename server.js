@@ -1,6 +1,7 @@
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
+const { PreparadorPagina } = require('./src/preparadorPagina');
 const { paginaConfiguracao, parametros } = require('./src/configuracao');
 const { listaAnaliticas, analiticasDaAtividade, relatoriosDoAluno } = require('./src/analiticas');
 const { registarInstancia } = require('./src/instancias');
@@ -70,6 +71,21 @@ function escapar(texto) {
   return String(texto || '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 }
 
+function paginaAtividade(pagina) {
+  const seccoes = [
+    ['Validações desligadas', pagina.validacoesDesligadas],
+    ['Cálculos alterados', pagina.calculosAlterados],
+    ['Mensagens genéricas', pagina.mensagensGenericas],
+    ['Interface alterada', pagina.interfaceAlterada]
+  ];
+  const conteudo = seccoes.map(([titulo, lista]) =>
+    `<h3>${titulo}</h3>` + (lista.length
+      ? '<ul>' + lista.map(b => `<li>${escapar(b.id)}: ${escapar(b.efeito)}</li>`).join('') + '</ul>'
+      : '<p>Nenhum.</p>')
+  ).join('');
+  return `<!DOCTYPE html><html lang="pt"><head><meta charset="utf-8"><title>Bug Hunt</title></head><body style="font-family:Arial,sans-serif;margin:24px"><h2>Bug Hunt: ${escapar(pagina.id)}</h2><p>Nesta fase, a página mostra os bugs plantados pelo PreparadorPagina na página-alvo.</p>${conteudo}</body></html>`;
+}
+
 const servidor = http.createServer(async (req, res) => {
   const base = urlBase(req);
   const url = new URL(req.url, base);
@@ -126,7 +142,15 @@ const servidor = http.createServer(async (req, res) => {
     }
 
     if (req.method === 'GET' && url.pathname === '/atividade') {
-      return enviar(res, 200, 'text/html', '<!DOCTYPE html><html lang="pt"><head><meta charset="utf-8"><title>Bug Hunt</title></head><body style="font-family:Arial,sans-serif;margin:24px"><h2>Bug Hunt</h2><p>A atividade ainda não está disponível nesta fase do projeto.</p></body></html>');
+      const paginaAlvo = url.searchParams.get('pagina_alvo') || 'loja-checkout';
+      const bugsAtivos = url.searchParams.get('bugs_ativos') || 'validacao,calculo,mensagens,interface';
+      let pagina;
+      try {
+        pagina = new PreparadorPagina().prepararPagina(paginaAlvo, bugsAtivos);
+      } catch (erro) {
+        return enviarJSON(res, 400, { erro: erro.message });
+      }
+      return enviar(res, 200, 'text/html', paginaAtividade(pagina));
     }
 
     return enviarJSON(res, 404, { erro: 'Recurso não encontrado' });
