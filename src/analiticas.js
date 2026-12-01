@@ -1,6 +1,3 @@
-// Nesta fase os dados são de exemplo: um catálogo de bugs plantados por página-alvo e os
-// relatórios submetidos por três alunos. As analíticas são calculadas a partir desses relatórios.
-
 const listaAnaliticas = {
   qualAnalytics: [
     { name: 'Relatórios submetidos', type: 'URL' },

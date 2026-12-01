@@ -1,5 +1,3 @@
-// O HTML da página está em views/config.html.
-
 const fs = require('fs');
 const path = require('path');
 

@@ -1,6 +1,3 @@
-// Bug Hunt - Activity Provider para a Inven!RA
-// Semana 1: resposta aos cinco pedidos com URL fixo, com dados de exemplo.
-
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
