@@ -1,6 +1,6 @@
 // Padrão Factory Method (Gamma et al., 1995), variante parametrizada
 const { BugValidacao, BugCalculo, BugMensagens, BugInterface } = require('./bugs');
-const { catalogoBugs } = require('./analiticas');
+const { lerCatalogo } = require('./repositorio');
 
 // Creator: prepara a página-alvo e planta os bugs que o formador ativou
 class PreparadorPagina {
@@ -24,8 +24,7 @@ class PreparadorPagina {
   // Operação do Creator que usa o factory method.
   // Só conhece a interface comum (plantar), não as classes concretas.
   prepararPagina(paginaAlvo, bugsAtivos) {
-    const catalogo = catalogoBugs[paginaAlvo];
-    if (!catalogo) throw new Error(`Página-alvo desconhecida: ${paginaAlvo}`);
+      const catalogo = lerCatalogo(paginaAlvo);
 
     const pagina = {
       id: paginaAlvo,

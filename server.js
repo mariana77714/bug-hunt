@@ -1,7 +1,7 @@
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
-const { PreparadorPagina } = require('./src/preparadorPagina');
+const { MotorAtividade } = require('./src/motorAtividade');
 const { paginaConfiguracao, parametros } = require('./src/configuracao');
 const { listaAnaliticas, analiticasDaAtividade, relatoriosDoAluno } = require('./src/analiticas');
 const { registarInstancia } = require('./src/instancias');
@@ -141,12 +141,13 @@ const servidor = http.createServer(async (req, res) => {
       return enviar(res, 200, 'text/html', paginaRelatorios(url.searchParams.get('activityID'), url.searchParams.get('stdID')));
     }
 
+    // IAtividade: o MotorAtividade delega no PreparadorPagina a preparação da página-alvo
     if (req.method === 'GET' && url.pathname === '/atividade') {
       const paginaAlvo = url.searchParams.get('pagina_alvo') || 'loja-checkout';
       const bugsAtivos = url.searchParams.get('bugs_ativos') || 'validacao,calculo,mensagens,interface';
       let pagina;
       try {
-        pagina = new PreparadorPagina().prepararPagina(paginaAlvo, bugsAtivos);
+        pagina = new MotorAtividade().abrirAtividade(paginaAlvo, bugsAtivos);
       } catch (erro) {
         return enviarJSON(res, 400, { erro: erro.message });
       }
