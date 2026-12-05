@@ -24,7 +24,7 @@ class PreparadorPagina {
   // Operação do Creator que usa o factory method.
   // Só conhece a interface comum (plantar), não as classes concretas.
   prepararPagina(paginaAlvo, bugsAtivos) {
-      const catalogo = lerCatalogo(paginaAlvo);
+    const catalogo = lerCatalogo(paginaAlvo);
 
     const pagina = {
       id: paginaAlvo,
