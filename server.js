@@ -4,7 +4,8 @@ const path = require('path');
 const { MotorAtividade } = require('./src/motorAtividade');
 const { paginaConfiguracao, parametros } = require('./src/configuracao');
 const { listaAnaliticas, analiticasDaAtividade, relatoriosDoAluno } = require('./src/analiticas');
-const { registarInstancia } = require('./src/instancias');
+const { registarInstancia, registarAluno } = require('./src/instancias');
+const { AdaptadorInvenRA } = require('./src/adaptadorInvenRA');
 
 const PORTA = process.env.PORT || 3000;
 
@@ -139,6 +140,30 @@ const servidor = http.createServer(async (req, res) => {
 
     if (req.method === 'GET' && url.pathname === '/relatorios') {
       return enviar(res, 200, 'text/html', paginaRelatorios(url.searchParams.get('activityID'), url.searchParams.get('stdID')));
+    }
+
+    // Acesso do aluno: a Inven!RA faz POST ao URL devolvido pelo deploy, com o activityID,
+    // o Inven!RAstdID e os json_params, e espera o URL para onde vai redirecionar o aluno.
+    // Client do padrão Adapter: o Servidor só conhece a operação pedirAcesso do Target (IAcessoAluno).
+    if (req.method === 'POST' && url.pathname === '/atividade') {
+      let pedido;
+      try {
+        pedido = JSON.parse((await lerCorpo(req)) || '{}');
+      } catch {
+        return enviarJSON(res, 400, { erro: 'O corpo do pedido não é JSON válido' });
+      }
+      pedido.activityID = pedido.activityID || url.searchParams.get('activityID');
+      if (!pedido.activityID || !pedido['Inven!RAstdID']) {
+        return enviarJSON(res, 400, { erro: 'Faltam os campos activityID e Inven!RAstdID' });
+      }
+      // O registo do aluno fica no GestorInstancias, fora do padrão
+      registarAluno(pedido.activityID, pedido['Inven!RAstdID']);
+      try {
+        const urlAluno = new AdaptadorInvenRA(base).pedirAcesso(pedido);
+        return enviar(res, 200, 'text/plain', urlAluno);
+      } catch (erro) {
+        return enviarJSON(res, 400, { erro: erro.message });
+      }
     }
 
     // IAtividade: o MotorAtividade delega no PreparadorPagina a preparação da página-alvo
